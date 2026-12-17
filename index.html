@@ -534,6 +534,21 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus
 </style>
 <style>
 /* ===== Printed-book view ===== */
+.flipov{position:fixed;z-index:60;pointer-events:none;perspective:2200px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;filter:drop-shadow(0 2px 3px rgba(60,40,20,.12)) drop-shadow(0 14px 28px rgba(60,40,20,.14))}
+.flipov.two{grid-template-columns:1fr 1fr}
+.flipov.two>.bk:first-child{border-radius:6px 0 0 6px;box-shadow:inset -18px 0 22px -18px rgba(0,0,0,.22)}
+.flipov.two>.bk:nth-child(2){border-radius:0 6px 6px 0;box-shadow:inset 18px 0 22px -18px rgba(0,0,0,.22)}
+.fsheet{position:absolute;top:0;height:100%;transform-style:preserve-3d}
+.fsheet.fr{left:50%;width:50%;transform-origin:left center}
+.fsheet.fl{left:0;width:50%;transform-origin:right center}
+.fsheet.one{position:relative;width:100%;max-width:490px;display:grid;transform-origin:left center}
+.fsheet.one>.bk{border-radius:6px}
+.fsheet .fface{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fsheet.fr .fface{border-radius:0 6px 6px 0;box-shadow:inset 18px 0 22px -18px rgba(0,0,0,.22)}
+.fsheet.fl .fface{border-radius:6px 0 0 6px;box-shadow:inset -18px 0 22px -18px rgba(0,0,0,.22)}
+.fsheet .fback{transform:rotateY(180deg)}
+.fsheet.fr .fback{border-radius:6px 0 0 6px;box-shadow:inset -18px 0 22px -18px rgba(0,0,0,.22)}
+.fsheet.fl .fback{border-radius:0 6px 6px 0;box-shadow:inset 18px 0 22px -18px rgba(0,0,0,.22)}
 #stBook .bookwrap{gap:24px;padding:8px 4px 18px;align-items:flex-start}
 .spread{flex:none;width:100%;scroll-snap-align:center;display:grid;grid-template-columns:1fr 1fr;max-width:980px;margin:0 auto;filter:drop-shadow(0 2px 3px rgba(60,40,20,.12)) drop-shadow(0 14px 28px rgba(60,40,20,.14))}
 .spread.one{grid-template-columns:minmax(0,490px);justify-content:center}
@@ -2526,7 +2541,39 @@ function drawBook(){
 }
 let bkW=0;window.addEventListener('resize',()=>{if(ST.tab!=='book'||$('studio').hidden)return;const w=window.matchMedia('(min-width:720px)').matches;if(w!==bkW){bkW=w;drawBook()}});
 $('book').addEventListener('click',e=>{if(e.target.id==='bkWrite')setTab('write')});
-const bStep=d=>{const w=$('book');w.scrollBy({left:d*w.clientWidth,behavior:'smooth'})};
+let flipping=false;
+function bStep(d){
+ const w=$('book'),sp=[...w.querySelectorAll('.spread')];if(!sp.length||flipping)return;
+ const wr=w.getBoundingClientRect(),mid=wr.left+wr.width/2;
+ let i=0,best=1e9;sp.forEach((s,k)=>{const r=s.getBoundingClientRect(),dd=Math.abs(r.left+r.width/2-mid);if(dd<best){best=dd;i=k}});
+ const j=i+d;if(j<0||j>=sp.length)return;
+ const a=sp[i],b=sp[j],go=()=>b.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate){b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});return}
+ flipping=true;sPop();
+ const R=a.getBoundingClientRect(),ov=document.createElement('div');
+ ov.className='flipov';Object.assign(ov.style,{left:R.left+'px',top:R.top+'px',width:R.width+'px',height:R.height+'px'});
+ const cl=el=>{const c=el.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return c};
+ const face=(el,back)=>{const f=cl(el);f.classList.add('fface');if(back)f.classList.add('fback');return f};
+ const two=!a.classList.contains('one')&&!b.classList.contains('one');
+ let sheet,kf;
+ if(two){
+  ov.classList.add('two');
+  const L=cl(d>0?a.children[0]:b.children[0]),Rt=cl(d>0?b.children[1]:a.children[1]);
+  sheet=document.createElement('div');sheet.className='fsheet '+(d>0?'fr':'fl');
+  sheet.append(face(d>0?a.children[1]:a.children[0]),face(d>0?b.children[0]:b.children[1],true));
+  ov.append(L,Rt,sheet);kf=[{transform:'rotateY(0deg)'},{transform:`rotateY(${d>0?-180:180}deg)`}];
+ }else{
+  sheet=document.createElement('div');sheet.className='fsheet one';
+  const src=d>0?a:b;[...src.children].forEach(c=>sheet.append(cl(c)));
+  if(d<0)b.style.visibility='hidden';
+  kf=d>0?[{transform:'rotateY(0deg)',opacity:1},{transform:'rotateY(-95deg)',opacity:0}]:[{transform:'rotateY(-95deg)',opacity:0},{transform:'rotateY(0deg)',opacity:1}];
+  ov.append(sheet);
+ }
+ w.parentElement.append(ov);go();
+ if(!two&&d<0){const r2=b.getBoundingClientRect();Object.assign(ov.style,{left:r2.left+'px',top:r2.top+'px',width:r2.width+'px',height:r2.height+'px'})}
+ const an=sheet.animate(kf,{duration:two?750:550,easing:'cubic-bezier(.45,.05,.35,1)',fill:'forwards'});
+ const done=()=>{ov.remove();b.style.visibility='';flipping=false};an.onfinish=done;an.oncancel=done;setTimeout(()=>{if(flipping)done()},1500);
+}
 $('bPrev').addEventListener('click',()=>bStep(-1));$('bNext').addEventListener('click',()=>bStep(1));
 document.addEventListener('keydown',e=>{if($('studio').hidden||ST.tab!=='book')return;if(e.key==='ArrowRight')bStep(1);if(e.key==='ArrowLeft')bStep(-1)});
 // ---------- my drawing: upload + style reference ----------
