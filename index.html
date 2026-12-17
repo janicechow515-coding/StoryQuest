@@ -549,6 +549,10 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus
 .live .anim .sb,.movie .anim .sb{animation:pop .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:1.1s}
 .live .anim .sb+.sb,.movie .anim .sb+.sb{animation-delay:2.2s}
 .live .anim .sb+.sb+.sb,.movie .anim .sb+.sb+.sb{animation-delay:3.3s}
+.movie .anim .ach.run{animation:run var(--dur,8s) linear both}
+.movie .anim .ach.run .abob{animation:stride .34s ease-in-out infinite}
+@keyframes run{from{transform:translateX(var(--from))}to{transform:translateX(var(--to))}}
+@keyframes stride{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(3deg)}}
 @keyframes walkin{from{transform:translateX(-80px);opacity:0}to{transform:none;opacity:1}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes hop{0%,55%,100%{transform:translateY(0)}70%{transform:translateY(-16px)}85%{transform:translateY(0)}92%{transform:translateY(-4px)}}
@@ -2650,6 +2654,7 @@ function playMovie(){
  MV.st=st;MV.pages=pages;MV.paused=false;m.hidden=false;document.documentElement.style.overflow='hidden';sPop();mvGo(-1);
 }
 $('bPlay').innerHTML=MVI.play+' Play my story';$('bPlay').addEventListener('click',playMovie);
+function mvRun(sg,sec){const svg=sg.querySelector('.mvpic svg');if(!svg)return;const g=svg.querySelector('.ach.hero')||svg.querySelector('.ach');if(!g)return;const last=[...svg.querySelectorAll('.ach')].pop();if(last!==g)last.after(g);try{const b=g.getBBox();g.style.setProperty('--from',(-(b.x+b.width)-10)+'px');g.style.setProperty('--to',(410-b.x)+'px');g.style.setProperty('--dur',sec.toFixed(1)+'s');g.classList.add('run')}catch(e){}}
 function closeMovie(){clearTimeout(MV.t);mvHush();const m=$('movie');if(m){m.hidden=true;$('mvStage').innerHTML=''}document.documentElement.style.overflow='';}
 function mvBtns(){$('mvPause').innerHTML=MV.paused?MVI.play:MVI.pause;$('mvPause').setAttribute('aria-label',MV.paused?'Play':'Pause');$('movie').classList.toggle('paused',MV.paused);const v=$('mvVoice');v.hidden=!canTalk();v.innerHTML=MV.voice?MVI.voice:MVI.mute;v.setAttribute('aria-label',MV.voice?'Reading aloud: on':'Reading aloud: off')}
 function mvPause(p){MV.paused=p;mvBtns();clearTimeout(MV.t);if(p){try{if(canTalk())speechSynthesis.pause()}catch(e){}}else{try{if(canTalk()&&speechSynthesis.paused){speechSynthesis.resume();return}}catch(e){}mvGo(MV.i)}}
@@ -2661,8 +2666,9 @@ function mvGo(i){
  else if(i>=n){const fin=pages.some(p=>p.stage==='Conclusion'&&wc(p.text)>=30);h=`<div class="mvend" style="display:grid;justify-items:center;gap:14px"><div class="bud">${bud(fin?'excited':'happy')}</div><h2 class="mvtitle">${fin?'The End':'To be continued…'}</h2><button data-mv="again">${MVI.play} Watch again</button></div>`;say=fin?'The End.':'To be continued.';words=3}
  else{const p=pages[i],t=p.text.trim(),ws=t.split(/(\s+)/);let k=0;
   h=`<div class="mvpic anim bill">${pageArt(p,st)}${bubblesHTML(p)}</div><div class="mvtxt">${ws.map(w=>/^\s+$/.test(w)?w:`<span style="animation-delay:${(.6+(k++)*.28).toFixed(2)}s">${esc(w)}</span>`).join('')}</div>`;say=t;words=k}
+ const runFor=Math.max(5,(MV.voice&&canTalk()?words*.42+1.6:(600+words*280+2600)/1000-.4));
  const sg=$('mvStage'),old=sg.firstElementChild;
- const put=()=>{sg.innerHTML=`<div class="mvcard${i<0?' cov':''}">${h}</div>`;sg.querySelectorAll('.sb').forEach(b=>b.style.pointerEvents='none')};
+ const put=()=>{sg.innerHTML=`<div class="mvcard${i<0?' cov':''}">${h}</div>`;sg.querySelectorAll('.sb').forEach(b=>b.style.pointerEvents='none');if(i>=0&&i<n)mvRun(sg,runFor)};
  if(old&&!matchMedia('(prefers-reduced-motion: reduce)').matches){old.classList.add('out');setTimeout(put,300)}else put();
  mvBtns();if(MV.paused||i>=n&&!MV.voice)return;
  const wait=Math.max(4500,600+words*280+2600),next=()=>{if(!MV.paused&&MV.i===i&&i<n)mvGo(i+1)};
