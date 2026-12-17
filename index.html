@@ -402,7 +402,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus
   </section>
   <section id="stBook" hidden>
     <div class="bookwrap" id="book"></div>
-    <div class="bnav"><button class="b3 ghost" id="bPrev"><i data-ic="left"></i>Back</button><button class="b3 ghost" id="bNext">Next<i data-ic="right"></i></button></div>
+    <div class="bnav"><button class="b3 ghost" id="bPrev"><i data-ic="left"></i>Back</button><button class="b3" id="bPlay">PLAYICON Play my story</button><button class="b3 ghost" id="bNext">Next<i data-ic="right"></i></button></div>
   </section>
 </main>
 
@@ -534,6 +534,61 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus
 </style>
 <style>
 /* ===== Printed-book view ===== */
+/* ===== Living pictures + story movie ===== */
+.anim .ach{animation:none}
+.live .anim .ach,.movie .anim .ach{animation:walkin .9s cubic-bezier(.2,.8,.3,1.15) both;animation-delay:var(--d)}
+.anim .abob{animation:bob 2.2s ease-in-out infinite;animation-delay:var(--d)}
+.anim .ach.hero .abob{animation-name:hop;animation-duration:2.6s}
+.anim .aob{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4.5s ease-in-out infinite;animation-delay:var(--d)}
+.anim .asky{animation:drift 7s ease-in-out infinite}
+.anim .arain{animation:fall .7s linear infinite}
+.anim .asnow{animation:fall 8s linear infinite}
+.anim .abolt{animation:bolt 4s steps(1) infinite}
+.anim .arays{transform-origin:200px 125px;animation:spin 40s linear infinite}
+.live .anim>svg,.live .anim>.upimg,.movie .anim>svg,.movie .anim>.upimg{animation:kb 14s ease-out both}
+.live .anim .sb,.movie .anim .sb{animation:pop .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:1.1s}
+.live .anim .sb+.sb,.movie .anim .sb+.sb{animation-delay:2.2s}
+.live .anim .sb+.sb+.sb,.movie .anim .sb+.sb+.sb{animation-delay:3.3s}
+@keyframes walkin{from{transform:translateX(-80px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes hop{0%,55%,100%{transform:translateY(0)}70%{transform:translateY(-16px)}85%{transform:translateY(0)}92%{transform:translateY(-4px)}}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(12px,-4px)}}
+@keyframes fall{from{transform:translateY(0)}to{transform:translateY(250px)}}
+@keyframes bolt{0%,6%,12%{opacity:1}3%,9%,16%,100%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes kb{from{transform:scale(1.07)}to{transform:scale(1)}}
+@keyframes pop{from{transform:translate(-50%,-100%) scale(.2);opacity:0}to{transform:translate(-50%,-100%)}}
+.bnav #bPlay{display:inline-flex;align-items:center;gap:8px}
+.bnav #bPlay svg{width:18px;height:18px}
+.movie{position:fixed;inset:0;z-index:80;background:#14110f;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font-family:Lexend,system-ui,sans-serif}
+.movie[hidden]{display:none}
+.movie.paused *{animation-play-state:paused!important}
+.mvtop{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.mvdots{flex:1;display:flex;gap:6px;justify-content:center}
+.mvdots i{height:4px;flex:1;max-width:60px;border-radius:4px;background:rgba(255,255,255,.22)}
+.mvdots i.on{background:#fff}
+.movie button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;min-width:48px;height:48px;padding:0 14px;font:600 15px Lexend,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.movie button:hover{background:rgba(255,255,255,.2)}
+.movie button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.movie button svg{width:22px;height:22px}
+.mvstage{display:grid;place-items:center;padding:4px 16px;overflow:hidden}
+.mvcard{width:min(100%,960px,calc((100dvh - 300px)*1.6));display:grid;gap:18px;justify-items:center;animation:mvin .8s ease both}
+.mvcard.cov{width:min(100%,760px,calc((100dvh - 420px)*1.6));gap:12px}
+.mvcard.out{animation:mvout .5s ease both}
+.mvpic{position:relative;width:100%;aspect-ratio:8/5;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mvpic svg,.mvpic img{width:100%;height:100%;display:block;object-fit:cover}
+.mvtxt{font-size:clamp(18px,2.6vw,28px);line-height:1.5;text-align:center;max-width:42ch;min-height:3em;white-space:pre-wrap}
+.mvtxt span{opacity:0;animation:word .5s ease forwards}
+.mvtitle{font:800 clamp(30px,6vw,60px)/1.05 "Plus Jakarta Sans",system-ui,sans-serif;text-align:center;margin:0;letter-spacing:-.02em}
+.mvby{margin:0;font-size:18px;color:rgba(255,255,255,.75)}
+.mvend .bud{width:140px}
+.mvbar{display:flex;justify-content:center;gap:12px;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.mvbar .big{background:#fff;color:#14110f;min-width:64px;height:56px}
+@keyframes mvin{from{opacity:0;transform:scale(.96)}}
+@keyframes mvout{to{opacity:0;transform:scale(1.03)}}
+@keyframes word{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.anim *,.anim>*,.movie *{animation:none!important}.mvtxt span{opacity:1}}
 .flipov{position:fixed;z-index:60;pointer-events:none;perspective:2200px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;filter:drop-shadow(0 2px 3px rgba(60,40,20,.12)) drop-shadow(0 14px 28px rgba(60,40,20,.14))}
 .flipov.two{grid-template-columns:1fr 1fr}
 .flipov.two>.bk:first-child{border-radius:6px 0 0 6px;box-shadow:inset -18px 0 22px -18px rgba(0,0,0,.22)}
@@ -2115,14 +2170,14 @@ function bgSVG(p,t,id,sty){
 }
 function weatherSVG(w,m){
  let o='';
- if(w==='rain'||w==='storm')o+=Array.from({length:40},(_,i)=>`<path d="M${(i*53)%400} ${(i*37)%250} l-6 14" stroke="#cfe4ff" stroke-width="2" opacity=".75"/>`).join('');
- if(w==='storm')o=`<rect width="400" height="250" fill="#1b2a4a" opacity=".35"/>`+o+`<path d="M260 0 L236 60 L256 60 L230 130 L284 46 L262 46 L290 0Z" fill="#ffd34d"/>`;
- if(w==='snow')o+=Array.from({length:40},(_,i)=>`<circle cx="${(i*61)%400}" cy="${(i*29)%240}" r="${i%3+1.5}" fill="#fff"/>`).join('');
+ if(w==='rain'||w==='storm'){const r=Array.from({length:40},(_,i)=>`<path d="M${(i*53)%400} ${(i*37)%250} l-6 14" stroke="#cfe4ff" stroke-width="2" opacity=".75"/>`).join('');o+=`<g class="arain">${r}<g transform="translate(0 -250)">${r}</g></g>`}
+ if(w==='storm')o=`<rect width="400" height="250" fill="#1b2a4a" opacity=".35"/>`+o+`<path class="abolt" d="M260 0 L236 60 L256 60 L230 130 L284 46 L262 46 L290 0Z" fill="#ffd34d"/>`;
+ if(w==='snow'){const f=Array.from({length:40},(_,i)=>`<circle cx="${(i*61)%400}" cy="${(i*29)%240}" r="${i%3+1.5}" fill="#fff"/>`).join('');o+=`<g class="asnow">${f}<g transform="translate(0 -250)">${f}</g></g>`}
  if(w==='fog')o+=`<rect width="400" height="250" fill="#fff" opacity=".35"/><path d="M0 150 Q100 130 200 150 T400 150 L400 200 L0 200Z" fill="#fff" opacity=".4"/>`;
  if(m==='scary')o+=`<rect width="400" height="250" fill="#2a1050" opacity=".28"/>`;
  if(m==='mysterious')o+=`<rect width="400" height="250" fill="#5b3fd1" opacity=".16"/>`;
  if(m==='sad')o+=`<rect width="400" height="250" fill="#6b7590" opacity=".22"/>`;
- if(m==='exciting')o+=Array.from({length:8},(_,i)=>`<path d="M200 125 L${200+300*Math.cos(i*.785)} ${125+300*Math.sin(i*.785)}" stroke="#fff" stroke-width="18" opacity=".08"/>`).join('');
+ if(m==='exciting')o+='<g class="arays">'+Array.from({length:8},(_,i)=>`<path d="M200 125 L${200+300*Math.cos(i*.785)} ${125+300*Math.sin(i*.785)}" stroke="#fff" stroke-width="18" opacity=".08"/>`).join('')+'</g>';
  return o;
 }
 function sceneSVG(sc,sty){
@@ -2132,11 +2187,11 @@ function sceneSVG(sc,sty){
  let o=`<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(sc.caption||sc.place)}">`+F+(hand?`<g filter="url(#${id}t)">`:'<g>')+bgSVG(sc.place,sc.time,id,sty);
  // signature decorations: diagonal stripes, rings, sparkles
  o+=`<g opacity="${night?.06:.07}" stroke="${night?'#fff':'#3a0f1a'}" stroke-width="10">${Array.from({length:12},(_,i)=>`<line x1="${i*44-120}" y1="0" x2="${i*44+30}" y2="250"/>`).join('')}</g>`;
- if(!ind&&!['underwater','cave'].includes(sc.place))o+=night?[[60,40,5],[170,24,3.5],[250,70,4],[110,90,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r*4}" fill="url(#${id}d)"/><path d="M${x} ${y-r*1.6} L${x+r} ${y} L${x} ${y+r*1.6} L${x-r} ${y}Z" fill="#bfe6ff"/>`).join(''):`<circle cx="44" cy="40" r="18" fill="none" stroke="#fff" stroke-width="7" opacity=".55"/><circle cx="268" cy="30" r="11" fill="none" stroke="${sc.time==='sunset'?'#ffd23f':'#ff6f9a'}" stroke-width="6" opacity=".6"/><path d="M190 40 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd23f" stroke="#3a0f1a" stroke-width="1.5" opacity=".9"/>`;
+ if(!ind&&!['underwater','cave'].includes(sc.place))o+='<g class="asky">'+(night?[[60,40,5],[170,24,3.5],[250,70,4],[110,90,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r*4}" fill="url(#${id}d)"/><path d="M${x} ${y-r*1.6} L${x+r} ${y} L${x} ${y+r*1.6} L${x-r} ${y}Z" fill="#bfe6ff"/>`).join(''):`<circle cx="44" cy="40" r="18" fill="none" stroke="#fff" stroke-width="7" opacity=".55"/><circle cx="268" cy="30" r="11" fill="none" stroke="${sc.time==='sunset'?'#ffd23f':'#ff6f9a'}" stroke-width="6" opacity=".6"/><path d="M190 40 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd23f" stroke="#3a0f1a" stroke-width="1.5" opacity=".9"/>`)+'</g>';
  // glow burst behind main character
  o+=`<ellipse cx="${sc.characters.length===1?200:sc.characters.length===2?120:90}" cy="150" rx="70" ry="70" fill="url(#${id}g)"/>`;
- o+=`<g filter="url(#${id}f)">`+sc.objects.map((x,i)=>objSVG(x,i)).join('')+`</g>`;
- o+=sc.characters.map((c,i)=>`<g filter="url(#${id}f)">${charSVG(c,i,sc.characters.length)}</g>`).join('');
+ o+=`<g filter="url(#${id}f)">`+sc.objects.map((x,i)=>`<g class="aob" style="--d:${(i*.5).toFixed(1)}s">${objSVG(x,i)}</g>`).join('')+`</g>`;
+ o+=sc.characters.map((c,i)=>`<g class="ach${c.role==='hero'?' hero':''}" style="--d:${(i*.35).toFixed(2)}s"><g class="abob"><g filter="url(#${id}f)">${charSVG(c,i,sc.characters.length)}</g></g></g>`).join('');
  o+=weatherSVG(sc.weather,sc.mood);
  o+='</g>';
  if(sty){const ac=(sty.accents||[]).find(hx);if(ac)o+=`<rect width="400" height="250" fill="${ac}" opacity=".14" style="mix-blend-mode:soft-light"/>`;if(sty.bright==='soft')o+=`<rect width="400" height="250" fill="#fff" opacity=".12"/>`;if(hand||tex==='marker')o+=`<rect width="400" height="250" filter="url(#${id}n)" opacity="${tex==='pencil'?.5:.35}"/>`}
@@ -2528,15 +2583,15 @@ function drawBook(){
  const st=cur(),pages=st.pages.filter(p=>(p.text||'').trim()),by=esc(S.name||'Me');
  const fin=pages.some(p=>p.stage==='Conclusion'&&wc(p.text)>=30);
  const P=[];
- P.push(`<article class="bk bk-cover"><div class="bkart">${pageArt(pages[0],st)}</div><h2>${esc(st.title||'My Story')}</h2><p class="by">Written by ${by}</p><p class="co">Coached by Buddy</p></article>`);
- pages.forEach((p,i)=>P.push(`<article class="bk"><div class="bkart bill">${pageArt(p,st)}${bubblesHTML(p)}</div><div class="btxt">${esc(p.text.trim())}</div><span class="pn">${i+1}</span></article>`));
+ P.push(`<article class="bk bk-cover"><div class="bkart anim">${pageArt(pages[0],st)}</div><h2>${esc(st.title||'My Story')}</h2><p class="by">Written by ${by}</p><p class="co">Coached by Buddy</p></article>`);
+ pages.forEach((p,i)=>P.push(`<article class="bk"><div class="bkart bill anim">${pageArt(p,st)}${bubblesHTML(p)}</div><div class="btxt">${esc(p.text.trim())}</div><span class="pn">${i+1}</span></article>`));
  P.push(`<article class="bk bk-end"><div style="width:110px">${bud(fin?'excited':'happy')}</div><h2>${fin?'The End':'To be continued…'}</h2><p class="by">${pages.length} page${pages.length===1?'':'s'} · ${words(st)} words</p>${fin?'':`<button class="b3" id="bkWrite">Keep writing</button>`}</article>`);
  const wide=window.matchMedia('(min-width:720px)').matches;
  let h='';
  if(!pages.length)h=`<div class="spread one"><article class="bk bk-end"><div style="width:110px">${bud('thinking')}</div><h2>Your book is empty… for now!</h2><button class="b3" id="bkWrite">Start writing</button></article></div>`;
  else if(wide){h+=`<div class="spread one">${P[0]}</div>`;for(let i=1;i<P.length;i+=2)h+=`<div class="spread">${P[i]}${P[i+1]||'<article class="bk bk-blank"></article>'}</div>`}
  else h=P.map(x=>`<div class="spread one">${x}</div>`).join('');
- $('book').innerHTML=h;$('book').scrollLeft=0;
+ $('book').innerHTML=h;$('book').scrollLeft=0;watchBook();
  if(fin&&!st.done){st.done=true;S.gems+=20;addXP(20);save();drawTop();queueSave(st);sWin();toast(`You finished a whole book! +20 ${GEMI}`)}
 }
 let bkW=0;window.addEventListener('resize',()=>{if(ST.tab!=='book'||$('studio').hidden)return;const w=window.matchMedia('(min-width:720px)').matches;if(w!==bkW){bkW=w;drawBook()}});
@@ -2576,6 +2631,44 @@ function bStep(d){
 }
 $('bPrev').addEventListener('click',()=>bStep(-1));$('bNext').addEventListener('click',()=>bStep(1));
 document.addEventListener('keydown',e=>{if($('studio').hidden||ST.tab!=='book')return;if(e.key==='ArrowRight')bStep(1);if(e.key==='ArrowLeft')bStep(-1)});
+// ---------- living book + story movie ----------
+let bkIO;function watchBook(){if(bkIO)bkIO.disconnect();if(!('IntersectionObserver' in window))return;bkIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('live',e.isIntersecting)),{root:$('book'),threshold:.6});$('book').querySelectorAll('.spread').forEach(x=>bkIO.observe(x))}
+const MVI={play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',voice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>'};
+const MV={i:-1,t:null,paused:false,voice:S.mvVoice!==false,pages:[],st:null};
+const canTalk=()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance==='function'}catch(e){return false}};
+function mvHush(){try{if(canTalk())speechSynthesis.cancel()}catch(e){}}
+function playMovie(){
+ const st=cur(),pages=st.pages.filter(p=>(p.text||'').trim());if(!pages.length){toast('Write a page first, then press Play!');return}
+ let m=$('movie');
+ if(!m){m=document.createElement('div');m.id='movie';m.className='movie';m.setAttribute('role','dialog');m.setAttribute('aria-label','Story movie');document.body.append(m);
+  m.innerHTML=`<div class="mvtop"><button data-mv="x" aria-label="Close movie">${ICN.x}</button><div class="mvdots" id="mvDots"></div><button data-mv="voice" id="mvVoice" aria-label="Read aloud"></button></div><div class="mvstage" id="mvStage"></div><div class="mvbar"><button data-mv="prev" aria-label="Previous page">${ICN.left}</button><button data-mv="pause" class="big" id="mvPause" aria-label="Pause"></button><button data-mv="next" aria-label="Next page">${ICN.right}</button></div>`;
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const k=b.dataset.mv;
+   if(k==='x')closeMovie();else if(k==='prev')mvGo(MV.i-1);else if(k==='next')mvGo(MV.i+1);else if(k==='pause')mvPause(!MV.paused);else if(k==='again')mvGo(-1);
+   else if(k==='voice'){MV.voice=!MV.voice;S.mvVoice=MV.voice;save();mvBtns();if(!MV.voice)mvHush();else if(!MV.paused)mvGo(MV.i)}});
+  document.addEventListener('keydown',e=>{if(!$('movie')||$('movie').hidden)return;if(e.key==='Escape')closeMovie();else if(e.key==='ArrowRight')mvGo(MV.i+1);else if(e.key==='ArrowLeft')mvGo(MV.i-1);else if(e.key===' '){e.preventDefault();mvPause(!MV.paused)}else return;e.stopPropagation()},true);
+ }
+ MV.st=st;MV.pages=pages;MV.paused=false;m.hidden=false;document.documentElement.style.overflow='hidden';sPop();mvGo(-1);
+}
+$('bPlay').innerHTML=MVI.play+' Play my story';$('bPlay').addEventListener('click',playMovie);
+function closeMovie(){clearTimeout(MV.t);mvHush();const m=$('movie');if(m){m.hidden=true;$('mvStage').innerHTML=''}document.documentElement.style.overflow='';}
+function mvBtns(){$('mvPause').innerHTML=MV.paused?MVI.play:MVI.pause;$('mvPause').setAttribute('aria-label',MV.paused?'Play':'Pause');$('movie').classList.toggle('paused',MV.paused);const v=$('mvVoice');v.hidden=!canTalk();v.innerHTML=MV.voice?MVI.voice:MVI.mute;v.setAttribute('aria-label',MV.voice?'Reading aloud: on':'Reading aloud: off')}
+function mvPause(p){MV.paused=p;mvBtns();clearTimeout(MV.t);if(p){try{if(canTalk())speechSynthesis.pause()}catch(e){}}else{try{if(canTalk()&&speechSynthesis.paused){speechSynthesis.resume();return}}catch(e){}mvGo(MV.i)}}
+function mvGo(i){
+ const {st,pages}=MV,n=pages.length;i=Math.max(-1,Math.min(n,i));MV.i=i;clearTimeout(MV.t);mvHush();
+ $('mvDots').innerHTML=Array.from({length:n+2},(_,k)=>`<i class="${k<=i+1?'on':''}"></i>`).join('');
+ let h,say='',words=0;
+ if(i<0){h=`<div class="mvpic anim">${pageArt(pages[0],st)}</div><h2 class="mvtitle">${esc(st.title||'My Story')}</h2><p class="mvby">Written by ${esc(S.name||'Me')}</p>`;say=(st.title||'My Story')+'. Written by '+(S.name||'me')+'.';words=8}
+ else if(i>=n){const fin=pages.some(p=>p.stage==='Conclusion'&&wc(p.text)>=30);h=`<div class="mvend" style="display:grid;justify-items:center;gap:14px"><div class="bud">${bud(fin?'excited':'happy')}</div><h2 class="mvtitle">${fin?'The End':'To be continued…'}</h2><button data-mv="again">${MVI.play} Watch again</button></div>`;say=fin?'The End.':'To be continued.';words=3}
+ else{const p=pages[i],t=p.text.trim(),ws=t.split(/(\s+)/);let k=0;
+  h=`<div class="mvpic anim bill">${pageArt(p,st)}${bubblesHTML(p)}</div><div class="mvtxt">${ws.map(w=>/^\s+$/.test(w)?w:`<span style="animation-delay:${(.6+(k++)*.28).toFixed(2)}s">${esc(w)}</span>`).join('')}</div>`;say=t;words=k}
+ const sg=$('mvStage'),old=sg.firstElementChild;
+ const put=()=>{sg.innerHTML=`<div class="mvcard${i<0?' cov':''}">${h}</div>`;sg.querySelectorAll('.sb').forEach(b=>b.style.pointerEvents='none')};
+ if(old&&!matchMedia('(prefers-reduced-motion: reduce)').matches){old.classList.add('out');setTimeout(put,300)}else put();
+ mvBtns();if(MV.paused||i>=n&&!MV.voice)return;
+ const wait=Math.max(4500,600+words*280+2600),next=()=>{if(!MV.paused&&MV.i===i&&i<n)mvGo(i+1)};
+ if(MV.voice&&canTalk()){try{const u=new SpeechSynthesisUtterance(say);u.rate=.9;u.pitch=1.05;u.lang='en-US';let ended=false;u.onend=()=>{if(ended)return;ended=true;clearTimeout(MV.t);if(MV.i===i)MV.t=setTimeout(next,1400)};setTimeout(()=>{if(MV.i===i&&!MV.paused)speechSynthesis.speak(u)},i<0?700:900);MV.t=setTimeout(next,wait+words*250+4000);return}catch(e){}}
+ if(i<n)MV.t=setTimeout(next,wait);
+}
 // ---------- my drawing: upload + style reference ----------
 const hx=h=>/^#[0-9a-f]{6}$/i.test(h||'')?h:null;
 const hmix=(a,b,t)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
