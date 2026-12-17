@@ -41,7 +41,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus
     <div class="stat" title="Day streak"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff9600"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffd34d"/></svg><span id="sStreak">0</span></div>
     <div class="stat" title="Gems"><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#3ab7ff"/><path d="M2 9h20M8 3l4 18M16 3l-4 18M6 3l2 6M18 3l-2 6" stroke="#fff" stroke-opacity=".55" stroke-width="1.1" fill="none"/></svg><span id="sGems">0</span></div>
     <div class="stat" title="Today's goal"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="goalRing" cx="18" cy="18" r="14" fill="none" stroke="#2fb344" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 88" transform="rotate(-90 18 18)"/></svg><span id="sGoal">0/30</span></div>
-    <button class="grade" id="gradeBtn" aria-label="Change level">Gr 5</button><button class="avb" id="avBtn" aria-label="My profile"></button>
+    <button class="grade" id="gradeBtn" aria-label="Change level">Gr 5</button><button class="avb" id="avBtn" aria-label="My profile"></button><button class="avb" id="pfSwitch" aria-label="Switch player" title="Switch player" style="display:grid;place-items:center;color:var(--blue)"><svg viewBox="0 0 24 24" style="width:24px;height:24px"><circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M2.5 19c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6z" fill="currentColor"/><circle cx="17" cy="9" r="2.6" fill="currentColor" opacity=".55"/><path d="M15.6 13.6c3.2-.4 5.4 1.4 5.9 4.6h-4.2" fill="currentColor" opacity=".55"/></svg></button>
   </div>
 </header>
 
@@ -121,6 +121,39 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus
 .fb .ic.avr{width:56px;height:56px;padding:0;overflow:hidden;background:none}
 .fb .ic.avr svg{width:100%;height:100%;display:block}
 </style>
+<!-- PLAYER ACCOUNTS -->
+<style>
+#pfGate{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;padding:28px 0 40px}
+#pfGate .screen{display:grid;gap:14px;justify-items:center;text-align:center}
+#pfGate h1{font-size:32px}
+#pfGate p{margin:0;color:var(--soft);font-weight:700}
+.pfKids{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;width:100%;margin-top:6px}
+.pfKid{display:grid;justify-items:center;gap:6px;padding:14px 8px;border:2px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 4px 0 var(--line);font-weight:900;font-size:18px}
+.pfKid:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.pfAv{width:84px;height:84px;border-radius:50%;overflow:hidden;background:var(--tint);display:grid;place-items:center;font:800 38px "Baloo 2",sans-serif;color:var(--blue)}
+.pfAv svg{width:100%;height:100%;display:block}
+.pfBig{width:120px;height:120px}
+.pfAdd .pfAv{color:var(--green);font-size:48px}
+.pfDots{display:flex;gap:14px;margin:6px 0}
+.pfDots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--line)}
+.pfDots i.on{background:var(--blue);border-color:var(--blue)}
+.pfPad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+.pfPad button{height:64px;border-radius:18px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font:800 26px "Baloo 2",sans-serif}
+.pfPad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.pfErr{color:var(--red)!important;min-height:24px}
+.pfForm{display:grid;gap:12px;width:min(100%,360px);text-align:left}
+.pfForm label{font-weight:900;display:grid;gap:4px}
+.pfForm input{font:800 20px Nunito,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.pfRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pfList{display:grid;gap:10px;width:min(100%,460px)}
+.pfItem{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:16px;padding:8px 10px;text-align:left}
+.pfItem .pfAv{width:48px;height:48px;font-size:22px;flex:none}
+.pfItem b{flex:1}
+.pfItem .b3{font-size:13px;padding:8px 10px;min-height:36px}
+.pfLink{color:var(--blue);font-weight:800;text-decoration:underline;min-height:36px}
+</style>
+<div id="pfGate" role="dialog" aria-modal="true" aria-label="Who's playing?"><div class="screen" id="pfBody"><p>Loading players…</p></div></div>
+
 <div id="toast" hidden role="status"></div>
 <div id="buy" class="sheet" hidden><div class="sheetIn"><div class="pv2 live" id="buyAv"></div><h2 id="buyT" style="font-size:26px"></h2><p id="buyP" class="sub" style="margin:0"></p><div class="row2"><button class="b3 ghost" id="buyNo">Not now</button><button class="b3 blue" id="buyYes">Buy</button></div></div></div>
 
@@ -167,6 +200,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus
     <div class="pav live" id="pAv"></div>
     <input id="pName" maxlength="24" aria-label="Writer name">
     <button class="b3 blue" id="editAv">Edit avatar</button>
+    <button class="b3 ghost" id="pfSwitch2">Switch player</button>
   </section>
   <div class="pstats" id="pStats"></div>
   <h1 style="font-size:26px;margin-top:6px">Settings</h1>
@@ -179,7 +213,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus
     <button class="b3 ghost" id="setLook" style="text-align:left"></button>
     <button class="b3 ghost" id="setReset" style="text-align:left">Reset all progress</button>
   </div>
-  <p style="color:var(--soft);font-size:14px;margin-top:16px">Progress is saved on this device only. Tip for grown-ups: one lesson plus one arcade round a day (about 10 minutes) builds the habit; the streak keeps it going.</p>
+  <p style="color:var(--soft);font-size:14px;margin-top:16px"><span id="pfSaveNote">Progress is saved on this device only.</span> Tip for grown-ups: one lesson plus one arcade round a day (about 10 minutes) builds the habit; the streak keeps it going.</p>
 </main>
 
 <!-- bottom nav -->
@@ -1085,7 +1119,8 @@ const D={
 }};
 
 // ---------- saved state ----------
-let S={g:5,xp:0,streak:0,last:'',today:0,day:'',done:{},sound:true,unlock:false,best:{balloon:0,space:0},name:'',av:null,gems:50,owned:[],seen:[],q:null,looks:[null,null,null]};
+const S_DEF={g:5,xp:0,streak:0,last:'',today:0,day:'',done:{},sound:true,unlock:false,best:{balloon:0,space:0},name:'',av:null,gems:50,owned:[],seen:[],q:null,looks:[null,null,null]};
+let S=JSON.parse(JSON.stringify(S_DEF));
 try{const o=JSON.parse(localStorage.getItem('sq2')||'{}');S={...S,...o,best:{...S.best,...(o.best||{})}};}catch(e){}
 try{const g=localStorage.getItem('sq-grade');if(g&&!localStorage.getItem('sq2'))S.g=+g}catch(e){}
 const save=()=>{try{localStorage.setItem('sq2',JSON.stringify(S))}catch(e){}};
@@ -2201,18 +2236,19 @@ let lsT,lsFail=false;function lsNow(){clearTimeout(lsT);try{localStorage.setItem
 function lsSave(){clearTimeout(lsT);lsT=setTimeout(lsNow,300)}
 function saveAllNow(){lsNow();if(ST.db)Object.keys(pend).forEach(id=>{clearTimeout(pend[id]);delete pend[id];flush(id)});try{save()}catch(e){}}
 addEventListener('pagehide',saveAllNow);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveAllNow()});
+let storeGen=0;const storyCol=()=>'data/users/'+ST.uid+'/sqkid_'+PF.active+'/stories';
 async function initStore(){
- ST.list=lsLoad();drawLib();
- try{const db=await use('db'),user=await use('user');if(!db||!user)return;const uid=await user.id();if(!uid)return;ST.db=db;ST.uid=uid;
-  let timer;const snap=await Promise.race([db.collection('data/users/'+uid).get(),new Promise((_,r)=>{timer=setTimeout(()=>r('timeout'),10000)})]);clearTimeout(timer);
-  const ids=new Set();snap.docs.forEach(d=>{const v=d.data();if(!v||!v.id)return;ids.add(v.id);const i=ST.list.findIndex(x=>x.id===v.id);if(i<0)ST.list.push(JSON.parse(JSON.stringify(v)));else if((v.updated||0)>(ST.list[i].updated||0)&&!EDITED.has(v.id)){const o=ST.list[i],fresh=JSON.parse(JSON.stringify(v));Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,fresh);if(ST.cur===o&&!$('studio').hidden)setTab(ST.tab)}});
-  if(!snap.metadata||!snap.metadata.fromCache)ST.list.forEach(s=>{if(!ids.has(s.id))queueSave(s,true)});
+ const gen=++storeGen;ST.list=lsLoad();drawLib();if(!PF.active)return;
+ try{const db=await use('db'),user=await use('user');if(gen!==storeGen)return;if(!db||!user)return;const uid=await user.id();if(gen!==storeGen||!uid)return;ST.db=db;ST.uid=uid;const col=storyCol();
+  let timer;const snap=await Promise.race([db.collection(col).get(),new Promise((_,r)=>{timer=setTimeout(()=>r('timeout'),10000)})]);clearTimeout(timer);if(gen!==storeGen)return;
+  const ids=new Set(),newer=new Set();snap.docs.forEach(d=>{const v=d.data();if(!v||!v.id)return;ids.add(v.id);const i=ST.list.findIndex(x=>x.id===v.id);if(i<0)ST.list.push(JSON.parse(JSON.stringify(v)));else if((ST.list[i].updated||0)>(v.updated||0))newer.add(v.id);else if((v.updated||0)>(ST.list[i].updated||0)&&!EDITED.has(v.id)){const o=ST.list[i],fresh=JSON.parse(JSON.stringify(v));Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,fresh);if(ST.cur===o&&!$('studio').hidden)setTab(ST.tab)}});
+  if(!snap.metadata||!snap.metadata.fromCache)ST.list.forEach(s=>{if(!ids.has(s.id)||newer.has(s.id))queueSave(s,true)});
   lsSave();drawLib();$('libNote').textContent='Your stories are saved to your account, so you can keep writing on any device.';
- }catch(e){$('libNote').textContent='Stories are saved on this device.'}
+ }catch(e){if(gen===storeGen)$('libNote').textContent='Stories are saved on this device.'}
 }
 const pend={},busy={},EDITED=new Set();
 function queueSave(st,keepTime){if(!keepTime){st.updated=Date.now();EDITED.add(st.id)}lsSave();setSaved('Saving…');if(!ST.db){setTimeout(()=>setSaved(lsFail?'Not saved: device is full':'Saved on this device'),350);return}clearTimeout(pend[st.id]);pend[st.id]=setTimeout(()=>{delete pend[st.id];flush(st.id)},1500)}
-async function flush(id){if(busy[id]){pend[id]=setTimeout(()=>flush(id),800);return}const st=ST.list.find(x=>x.id===id);if(!st)return;busy[id]=1;try{await ST.db.doc('data/users/'+ST.uid+'/'+id).set(JSON.parse(JSON.stringify(st)));setSaved('Saved')}catch(e){setSaved('Saved on this device')}busy[id]=0}
+async function flush(id){if(busy[id]){pend[id]=setTimeout(()=>flush(id),800);return}const st=ST.list.find(x=>x.id===id);if(!st||!PF.active)return;busy[id]=1;try{await ST.db.doc(storyCol()+'/'+id).set(JSON.parse(JSON.stringify(st)));setSaved('Saved')}catch(e){setSaved('Saved on this device')}busy[id]=0}
 function setSaved(t){const e=$('stSaved');if(e)e.textContent=t}
 function newStory(){const st={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:'',created:Date.now(),updated:Date.now(),plan:{hero:{name:'',who:'',want:'',trait:''},villain:{name:'',who:'',why:''},setting:{where:'',when:'',feel:''},incident:'',climax:'',ending:''},pages:[{stage:'Beginning',text:'',ill:null}],done:false,rewarded:[]};ST.list.unshift(st);queueSave(st);return st}
 // ---------- library ----------
@@ -2643,7 +2679,193 @@ function fallbackTurn(log,topic){
  const chips={hero:['A brave kid swimmer','A dragon who can\'t fly','A talking hockey puck'],villain:['A grumpy wizard','A giant storm','My hero\'s own fear'],setting:['A floating island','My school pool at night','A candy forest'],incident:['Something gets stolen','A secret door opens','The hero gets lost'],climax:['A huge chase','A brave choice','A big race'],ending:['They become friends','The hero wins','A funny twist'],page:['I\'m not sure','Give me two ideas','Something surprising!']}[topic];
  return{r:'b',t:hi+q,f,chips:chips.slice(0,3),upd};
 }
-initStore();
+// ---------- player accounts ----------
+// Kids play under the parent's Claude sign-in. Each kid's game state lives in the parent's private db space:
+// data/users/<uid>/sqkid_<id> (profile + state) and data/users/<uid>/sqkid_<id>/stories/<storyId>.
+// The active kid's state sits in the usual localStorage keys, so the rest of the game is unchanged.
+const PK=['sq2','sq-grade','sq-draft','sq-draft-prompt','sq-sci'];
+const PF={active:null,cloud:false,db:null,uid:null,fam:{},kids:{},legacy:false,oldCloud:[],cloudNewer:new Set(),last:'',view:'loading',arg:null,buf:'',tmp:'',after:null,tries:0,lockUntil:0,arm:null,busy:false};
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsS=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return false}};
+const pfParse=(s,d)=>{try{const v=JSON.parse(s);return v==null?d:v}catch(e){return d}};
+const pfTO=(p,ms=10000)=>{let t;return Promise.race([p,new Promise((_,r)=>{t=setTimeout(()=>r(new Error('timeout')),ms)})]).finally(()=>clearTimeout(t))};
+const kidPath=id=>'data/users/'+PF.uid+'/sqkid_'+id;
+function pfMirror(){lsS('sq-kids',JSON.stringify({fam:PF.fam,kids:PF.kids}))}
+function pfState(){const o={};PK.forEach(k=>{const v=lsG(k);if(v!=null)o[k]=v});return o}
+async function pfHash(pin){const t='storyquest-pin|'+pin;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of t)h=((h*33)^c.charCodeAt(0))>>>0;return'h'+h}}
+const pfQ={};
+function pfWrite(key,path,obj){pfMirror();if(!PF.cloud)return;pfQ[key]=(pfQ[key]||Promise.resolve()).then(()=>pfTO(PF.db.doc(path).set(JSON.parse(JSON.stringify(obj()))))).catch(()=>{})}
+function pfPutKid(id){const k=PF.kids[id];if(!k)return;k.cloud=true;pfWrite(id,kidPath(id),()=>PF.kids[id]||k)}
+function pfPutFam(){PF.fam.type='sqfamily';pfWrite('fam','data/users/'+PF.uid+'/sqfamily',()=>PF.fam)}
+const pfXP=st=>{const o=pfParse(st&&st.sq2,{});return+o.xp||0};
+const pfStories=s=>{const a=pfParse(s,[]);return Array.isArray(a)?a:[]};
+function pfSync(){if(!PF.active||!PF.kids[PF.active])return;const st=pfState(),j=JSON.stringify(st);if(j===PF.last)return;PF.last=j;const k=PF.kids[PF.active];k.state=st;k.su=Date.now();const n=(pfParse(st.sq2,{}).name||'').trim();if(n)k.name=n.slice(0,24);pfPutKid(PF.active)}
+setInterval(pfSync,3000);addEventListener('pagehide',pfSync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pfSync()});
+
+function pfClearGame(){Object.keys(pend).forEach(i=>{clearTimeout(pend[i]);delete pend[i]});storeGen++;ST.list=[];ST.cur=null;EDITED.clear()}
+// Put the current kid's data away (stories go to a per-kid local key; state is already synced).
+function pfOut(){if(!PF.active)return;saveAllNow();pfSync();lsS('sqk:'+PF.active,lsG('sq-stories')||'[]');PK.forEach(x=>lsS(x,null));lsS('sq-stories',null);PF.active=null;lsS('sq-active',null);pfClearGame()}
+// Load a kid into the game. mode applies to old progress on this device from before accounts: take | merge | keep.
+function pfIn(id,mode){
+ const k=PF.kids[id];if(!k)return;
+ if(PF.active&&PF.active!==id)pfOut();
+ if(PF.active===id){
+  if(PF.cloudNewer.has(id)){PK.forEach(x=>lsS(x,null));Object.entries(k.state||{}).forEach(([x,v])=>lsS(x,v))}
+  PF.cloudNewer.delete(id);PF.last=JSON.stringify(k.state||{});
+ }else{
+  let legS=null,legSt=[];
+  if(PF.legacy){legS=pfState();legSt=pfStories(lsG('sq-stories'));if(!mode||mode==='keep')lsS('sq-legacy-backup',JSON.stringify({state:legS,stories:legSt,at:Date.now()}))}
+  PK.forEach(x=>lsS(x,null));lsS('sq-stories',null);
+  let st=k.state||{};PF.last=JSON.stringify(st);
+  if(PF.legacy&&(mode==='take'||(mode==='merge'&&pfXP(legS)>pfXP(st))))st=legS;
+  Object.entries(st).forEach(([x,v])=>lsS(x,v));
+  let stories=pfStories(lsG('sqk:'+id));
+  if(PF.legacy&&(mode==='take'||mode==='merge'))legSt.forEach(s=>{const i=stories.findIndex(x=>x.id===s.id);if(i<0)stories.push(s);else if((s.updated||0)>(stories[i].updated||0))stories[i]=s});
+  lsS('sq-stories',JSON.stringify(stories));lsS('sqk:'+id,null);
+  PF.legacy=false;PF.cloudNewer.delete(id);PF.active=id;lsS('sq-active',id);
+ }
+ lsS('sq-accounts','1');
+ pfReinit();pfSync();
+}
+function pfReinit(){
+ S=JSON.parse(JSON.stringify(S_DEF));try{const o=JSON.parse(lsG('sq2')||'{}');S={...S,...o,best:{...S.best,...(o.best||{})}}}catch(e){}
+ const g=lsG('sq-grade');if(g&&!lsG('sq2'))S.g=+g;
+ S.av=migrateAv(S.av);pfClearGame();initStore();save();
+ applyLook();drawTop();drawPath();drawAvatars();drawNavDot();show('path');
+ $('pfSaveNote').textContent=PF.cloud?'Progress is saved to this player\'s account, so it follows them on any device where this game is open.':'Progress is saved on this device.';
+ $('pfGate').hidden=true;
+}
+
+// ---------- boot ----------
+async function pfBoot(){
+ const m=pfParse(lsG('sq-kids'),{});PF.fam=m.fam||{};PF.kids=m.kids||{};
+ PF.active=lsG('sq-active');if(PF.active&&!PF.kids[PF.active])PF.active=null;
+ {const o=pfParse(lsG('sq2'),{})||{};PF.legacy=!PF.active&&!lsG('sq-accounts')&&!!((+o.xp||0)>0||o.av||o.name||pfStories(lsG('sq-stories')).length)}
+ pfDraw('loading');
+ try{
+  const db=await pfTO(use('db')),user=db&&await pfTO(use('user')),uid=user&&await pfTO(user.id());
+  if(db&&uid){
+   PF.db=db;PF.uid=uid;
+   const snap=await pfTO(db.collection('data/users/'+uid).get()),seen=new Set(),up=[],fresh=!snap.metadata||!snap.metadata.fromCache;
+   let famSeen=false;
+   snap.docs.forEach(d=>{const v=d.data();if(!v)return;
+    if(v.type==='sqfamily'){famSeen=true;if((v.t||0)>=(PF.fam.t||0))PF.fam=JSON.parse(JSON.stringify(v))}
+    else if(v.type==='sqkid'&&v.id){seen.add(v.id);const l=PF.kids[v.id];if(!l||(v.su||0)>=(l.su||0)){if(l&&(v.su||0)>(l.su||0))PF.cloudNewer.add(v.id);PF.kids[v.id]=JSON.parse(JSON.stringify(v))}else up.push(v.id)}
+    else if(v.id&&Array.isArray(v.pages))PF.oldCloud.push(JSON.parse(JSON.stringify(v)))});
+   PF.cloud=true;up.forEach(pfPutKid);
+   if(fresh){
+    Object.keys(PF.kids).forEach(id=>{if(seen.has(id))return;if(PF.kids[id].cloud){if(PF.active===id){PF.active=null;lsS('sq-active',null)}delete PF.kids[id];lsS('sqk:'+id,null)}else pfPutKid(id)});
+    if(!famSeen&&PF.fam.pin)pfPutFam();
+   }
+   pfMirror();
+  }
+ }catch(e){}
+ pfDraw('pick');
+}
+
+// ---------- gate screens ----------
+function pfAv(k,cls){let av=null;const o=pfParse(k&&k.state&&k.state.sq2,{});if(o&&o.av)av=migrateAv(o.av);return`<span class="pfAv ${cls||''}">${av?avatarSVG({...AV0,...av}):esc(((k&&k.name)||'?').trim().charAt(0).toUpperCase()||'?')}</span>`}
+const pfKidList=()=>Object.values(PF.kids).sort((a,b)=>(a.created||0)-(b.created||0));
+const PAD='<div class="pfPad">'+[1,2,3,4,5,6,7,8,9].map(n=>`<button data-d="${n}">${n}</button>`).join('')+'<button data-act="back" aria-label="Back">←</button><button data-d="0">0</button><button data-act="del" aria-label="Delete">⌫</button></div>';
+const dots=n=>'<div class="pfDots" aria-hidden="true">'+[0,1,2,3].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')+'</div>';
+function pfDraw(view,arg){
+ if(view)PF.view=view;if(arg!==undefined)PF.arg=arg;const v=PF.view,b=$('pfBody');let h='';
+ if(v==='loading')h='<h1>Story Quest</h1><p>Loading players…</p>';
+ else if(v==='pick'){
+  const ks=pfKidList();
+  if(!ks.length)h=`<h1>Welcome to Story Quest!</h1><p>Each player gets their own avatar, gems, streak and stories.<br>A grown-up sets up the first player.</p><button class="b3" data-act="add">Set up the first player</button>`;
+  else h=`<h1>Who's playing?</h1><div class="pfKids">${ks.map(k=>`<button class="pfKid" data-kid="${esc(k.id)}">${pfAv(k)}<span>${esc(k.name||'Player')}</span></button>`).join('')}<button class="pfKid pfAdd" data-act="add"><span class="pfAv">+</span><span>Add player</span></button></div><button class="pfLink" data-act="manage">Grown-ups: manage players</button>`;
+  h+=`<p style="font-size:14px;max-width:440px">${PF.cloud?'Players are saved to the signed-in Claude account, so they work on any device where it is signed in.':'Players are saved on this device. Sign in to Claude to use them on other devices too.'}</p>`;
+ }
+ else if(v==='pin'){const k=PF.kids[PF.arg];const lock=PF.lockUntil>Date.now();
+  h=`${pfAv(k,'pfBig')}<h1>Hi ${esc(k.name||'there')}!</h1><p>${lock?'Too many tries. Wait 30 seconds, then try again.':'Type your 4-digit PIN.'}</p>${dots(PF.buf.length)}<p class="pfErr" id="pfErr" role="alert"></p>${PAD}<p style="font-size:14px">Forgot your PIN? Ask a grown-up to set a new one.</p>`}
+ else if(v==='ppin'){const set=!PF.fam.pin,step=PF.tmp?2:1;
+  h=`<h1>${set?'Create a grown-up PIN':'Grown-up PIN'}</h1><p>${set?(step===1?'Pick a 4-digit PIN that only grown-ups know. You need it to add or change players.':'Type the same PIN again.'):'Type the grown-up PIN.'}</p>${dots(PF.buf.length)}<p class="pfErr" id="pfErr" role="alert"></p>${PAD}${set?'':'<button class="pfLink" data-act="preset">Forgot the grown-up PIN?</button>'}`}
+ else if(v==='preset')h=`<h1>Reset the grown-up PIN</h1><p>Type <b>reset my pin</b> below to make a new one.</p><div class="pfForm"><input id="pfPhrase" autocomplete="off" aria-label="Type reset my pin"></div><div class="pfRow"><button class="b3 ghost" data-act="pick">Cancel</button><button class="b3" data-act="presetGo">Reset</button></div><p class="pfErr" id="pfErr" role="alert"></p>`;
+ else if(v==='add'){const first=!pfKidList().length,leg=first&&PF.legacy,o=leg?pfParse(lsG('sq2'),{}):{},g=leg?(o.g||+lsG('sq-grade')||5):5;
+  h=`<h1>${first?'Set up the first player':'Add a player'}</h1><p>A nickname is all you need. No email, real name or birthday.</p>
+<div class="pfForm"><label>Nickname<input id="pfName" maxlength="24" autocomplete="off" value="${esc(o.name||'')}"></label>
+<label>Level<span class="pfRow" style="justify-content:flex-start"><button class="b3 ${g===4?'blue':'ghost'}" data-g="4">Grade 4 warm-up</button><button class="b3 ${g!==4?'blue':'ghost'}" data-g="5">Grade 5 challenge</button></span></label>
+<label>Player's 4-digit PIN<input id="pfKPin" inputmode="numeric" maxlength="4" autocomplete="off" pattern="[0-9]{4}"></label></div>
+${leg?'<p>The progress already on this device (gems, streak, avatar and stories) will move into this player.</p>':''}<p class="pfErr" id="pfErr" role="alert"></p>
+<div class="pfRow"><button class="b3 ghost" data-act="${first?'pick':'manage2'}">Cancel</button><button class="b3" data-act="create">Create player</button></div><p style="font-size:14px">They can make their avatar once they start playing.</p>`;PF.tmp=String(g)}
+ else if(v==='manage'){const ks=pfKidList();
+  h=`<h1>Manage players</h1><div class="pfList">${ks.map(k=>`<div class="pfItem">${pfAv(k)}<b>${esc(k.name||'Player')}</b><button class="b3 ghost" data-kpin="${esc(k.id)}">New PIN</button><button class="b3 red" data-rm="${esc(k.id)}">${PF.arm===k.id?'Tap to confirm':'Remove'}</button></div>`).join('')||'<p>No players yet.</p>'}</div>
+<div class="pfRow"><button class="b3" data-act="add2">Add player</button><button class="b3 ghost" data-act="newp">Change grown-up PIN</button><button class="b3 blue" data-act="pick">Done</button></div><p style="font-size:14px;max-width:440px">Removing a player deletes their progress and stories for good.</p>`}
+ else if(v==='kpin'){const k=PF.kids[PF.arg];h=`<h1>New PIN for ${esc(k.name||'player')}</h1><div class="pfForm"><label>New 4-digit PIN<input id="pfKPin" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><p class="pfErr" id="pfErr" role="alert"></p><div class="pfRow"><button class="b3 ghost" data-act="manage2">Cancel</button><button class="b3" data-act="kpinGo">Save PIN</button></div>`}
+ else if(v==='legacy'){const k=PF.kids[PF.arg],o=pfParse(lsG('sq2'),{}),n=pfStories(lsG('sq-stories')).length;
+  h=`${pfAv(k,'pfBig')}<h1>Found older progress</h1><p>This device has progress from before player accounts (${+o.xp||0} XP, ${n} ${n===1?'story':'stories'}). Is it ${esc(k.name||'this player')}'s?</p><div class="pfRow"><button class="b3 ghost" data-act="legKeep">No, keep it aside</button><button class="b3" data-act="legMerge">Yes, add it</button></div>`}
+ b.innerHTML=h;
+ const f=b.querySelector('input');if(f)setTimeout(()=>f.focus(),0);
+}
+const pfErr=t=>{const e=$('pfErr');if(e)e.textContent=t};
+function pfOpen(){saveAllNow();pfSync();PF.buf='';PF.tmp='';PF.arm=null;$('pfGate').hidden=false;pfDraw('pick');$('pfGate').scrollTop=0}
+async function pfDigit(d){
+ if(PF.busy||PF.buf.length>=4)return;if(PF.view==='pin'&&PF.lockUntil>Date.now())return;
+ PF.buf+=d;pfDraw();if(PF.buf.length<4)return;
+ PF.busy=true;const pin=PF.buf,hash=await pfHash(pin);PF.busy=false;PF.buf='';
+ if(PF.view==='pin'){const k=PF.kids[PF.arg];
+  if(k&&hash===k.pin){PF.tries=0;PF.busy=true;$('pfBody').innerHTML='<h1>Loading…</h1>';await pfRefresh(k.id);PF.busy=false;if(PF.legacy&&PF.active!==k.id)pfDraw('legacy');else pfIn(k.id,null)}
+  else{PF.tries++;if(PF.tries>=5){PF.tries=0;PF.lockUntil=Date.now()+30000;setTimeout(()=>{if(PF.view==='pin'&&!$('pfGate').hidden)pfDraw()},30100)}pfDraw();pfErr(PF.lockUntil>Date.now()?'':'Oops, that PIN is not right. Try again.')}
+ }else if(PF.view==='ppin'){
+  if(!PF.fam.pin){if(!PF.tmp){PF.tmp=hash;pfDraw()}else if(PF.tmp===hash){PF.fam.pin=hash;PF.fam.t=Date.now();PF.tmp='';pfPutFam();pfAfter()}else{PF.tmp='';pfDraw();pfErr('Those PINs did not match. Start again.')}}
+  else if(hash===PF.fam.pin){PF.tries=0;pfAfter()}
+  else{pfDraw();pfErr('That is not the grown-up PIN.')}
+ }
+}
+async function pfRefresh(id){if(!PF.cloud)return;try{const sn=await pfTO(PF.db.doc(kidPath(id)).get(),6000);const v=sn&&sn.exists&&sn.data(),l=PF.kids[id];if(v&&l&&(v.su||0)>(l.su||0)){PF.kids[id]=JSON.parse(JSON.stringify(v));PF.cloudNewer.add(id);pfMirror()}}catch(e){}}
+function pfAfter(){const a=PF.after;PF.after=null;pfDraw(a||'pick')}
+function pfGrown(next){PF.after=next;PF.buf='';PF.tmp='';pfDraw('ppin')}
+async function pfCreate(){
+ const name=$('pfName').value.trim().slice(0,24),pin=$('pfKPin').value.trim(),g=+PF.tmp===4?4:5;
+ if(!name)return pfErr('Type a nickname.');if(!/^\d{4}$/.test(pin))return pfErr('The PIN needs exactly 4 numbers.');
+ if(pfKidList().some(k=>(k.name||'').toLowerCase()===name.toLowerCase()))return pfErr('There is already a player with that nickname.');
+ if(PF.busy)return;PF.busy=true;
+ const first=!pfKidList().length,id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),now=Date.now();
+ const k={type:'sqkid',id,name,pin:await pfHash(pin),created:now,su:now,state:{sq2:JSON.stringify({...S_DEF,g,name}),'sq-grade':String(g)}};
+ PF.kids[id]=k;pfPutKid(id);
+ let take=false;
+ if(first&&!PF.fam.migrated){
+  PF.fam.migrated=true;PF.fam.t=Date.now();pfPutFam();take=PF.legacy;
+  if(PF.cloud&&PF.oldCloud.length){$('pfBody').innerHTML='<h1>Moving your stories…</h1>';try{await pfTO(Promise.all(PF.oldCloud.map(s=>PF.db.doc(kidPath(id)+'/stories/'+s.id).set(s))),20000)}catch(e){}}
+ }
+ PF.busy=false;
+ pfIn(id,take?'take':null);
+ if(take){S.name=name;S.g=g;save();drawTop();drawPath();pfSync()}
+ toast(`Welcome, <b>${esc(name)}</b>!`);
+}
+async function pfRemove(id){
+ delete PF.kids[id];pfMirror();lsS('sqk:'+id,null);
+ if(PF.active===id){PK.forEach(x=>lsS(x,null));lsS('sq-stories',null);PF.active=null;lsS('sq-active',null);pfClearGame();S=JSON.parse(JSON.stringify(S_DEF))}
+ pfDraw();
+ if(PF.cloud){try{const sn=await pfTO(PF.db.collection(kidPath(id)+'/stories').get());await Promise.all(sn.docs.map(d=>{const v=d.data();return v&&v.id?PF.db.doc(kidPath(id)+'/stories/'+v.id).delete():null}))}catch(e){}
+  try{await(pfQ[id]||Promise.resolve());await pfTO(PF.db.doc(kidPath(id)).delete())}catch(e){}}
+}
+$('pfBody').addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t)return;const a=t.dataset.act;
+ if(t.dataset.d!=null)return pfDigit(t.dataset.d);
+ if(t.dataset.kid){PF.buf='';PF.tries=0;return pfDraw('pin',t.dataset.kid)}
+ if(t.dataset.g){PF.tmp=t.dataset.g;t.parentNode.querySelectorAll('[data-g]').forEach(x=>x.className='b3 '+(x===t?'blue':'ghost'));return}
+ if(t.dataset.kpin)return pfDraw('kpin',t.dataset.kpin);
+ if(t.dataset.rm){if(PF.arm!==t.dataset.rm){PF.arm=t.dataset.rm;return pfDraw()}PF.arm=null;return pfRemove(t.dataset.rm)}
+ if(a==='del'){PF.buf=PF.buf.slice(0,-1);return pfDraw()}
+ if(a==='back'||a==='pick'){PF.buf='';PF.tmp='';PF.arm=null;return pfDraw('pick')}
+ if(a==='add')return pfGrown('add');
+ if(a==='manage')return pfGrown('manage');
+ if(a==='manage2'){PF.arm=null;return pfDraw(pfKidList().length?'manage':'pick')}
+ if(a==='add2')return pfDraw('add');
+ if(a==='newp'){PF.fam.pin=null;PF.after='manage';PF.buf='';PF.tmp='';return pfDraw('ppin')}
+ if(a==='preset'){return pfDraw('preset')}
+ if(a==='presetGo'){if($('pfPhrase').value.trim().toLowerCase()!=='reset my pin')return pfErr('Type the words exactly: reset my pin');PF.fam.pin=null;PF.after='manage';PF.buf='';PF.tmp='';return pfDraw('ppin')}
+ if(a==='create')return pfCreate();
+ if(a==='kpinGo'){const p=$('pfKPin').value.trim();if(!/^\d{4}$/.test(p))return pfErr('The PIN needs exactly 4 numbers.');const k=PF.kids[PF.arg];if(k){k.pin=await pfHash(p);k.su=Date.now();pfPutKid(k.id)}toast('PIN saved');return pfDraw('manage')}
+ if(a==='legKeep')return pfIn(PF.arg,'keep');
+ if(a==='legMerge')return pfIn(PF.arg,'merge');
+});
+document.addEventListener('keydown',e=>{if($('pfGate').hidden||!['pin','ppin'].includes(PF.view)||e.target.tagName==='INPUT')return;if(/^\d$/.test(e.key)){e.preventDefault();pfDigit(e.key)}else if(e.key==='Backspace'){PF.buf=PF.buf.slice(0,-1);pfDraw()}});
+$('pfSwitch').addEventListener('click',pfOpen);$('pfSwitch2').addEventListener('click',pfOpen);
+pfBoot();
+
 
 // ---------- start ----------
 applyLook();drawTop();drawPath();drawAvatars();drawNavDot();$('arcBuddy').outerHTML=buddySVG('excited').replace('<svg ','<svg style="background:#fff6e8" ');if(!S.av){setTimeout(()=>{},0)}
