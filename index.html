@@ -584,6 +584,46 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus
 .mvpic svg,.mvpic img{width:100%;height:100%;display:block;object-fit:cover}
 .mvtxt{font-size:clamp(18px,2.6vw,28px);line-height:1.5;text-align:center;max-width:42ch;min-height:3em;white-space:pre-wrap}
 .mvtxt span{opacity:0;animation:word .5s ease forwards}
+.mvtxt span.aw{color:#ffd23f;font-weight:700}
+.movie .anim .abob[class*="act-"]{transform-box:fill-box;transform-origin:50% 100%;animation-duration:1.6s!important;animation-iteration-count:1!important;animation-timing-function:ease-in-out!important;animation-delay:0s!important}
+.movie .anim .abob.act-jump{animation-name:a-jump!important;animation-duration:.9s!important;animation-iteration-count:2!important}
+.movie .anim .abob.act-fly{animation-name:a-fly!important;animation-duration:2.1s!important}
+.movie .anim .abob.act-fall{animation-name:a-fall!important;animation-duration:2s!important}
+.movie .anim .abob.act-spin{transform-origin:50% 50%;animation-name:a-spin!important;animation-duration:1s!important}
+.movie .anim .abob.act-dance{animation-name:a-dance!important;animation-duration:.5s!important;animation-iteration-count:4!important}
+.movie .anim .abob.act-shake{animation-name:a-shake!important;animation-duration:.12s!important;animation-iteration-count:12!important}
+.movie .anim .abob.act-shout{animation-name:a-shout!important;animation-duration:.45s!important;animation-iteration-count:3!important}
+.movie .anim .abob.act-hide{animation-name:a-hide!important;animation-duration:2s!important}
+.movie .anim .abob.act-sleep{animation-name:a-sleep!important;animation-duration:2.2s!important}
+.movie .anim .abob.act-laugh{animation-name:a-laugh!important;animation-duration:.25s!important;animation-iteration-count:7!important}
+.movie .anim .abob.act-cry{animation-name:a-cry!important;animation-duration:2s!important}
+.movie .anim .abob.act-swim{animation-name:a-swim!important;animation-duration:.8s!important;animation-iteration-count:2!important}
+.movie .anim .abob.act-attack{animation-name:a-attack!important;animation-duration:.6s!important;animation-iteration-count:2!important}
+.movie .anim .abob.act-climb{animation-name:a-climb!important;animation-duration:2s!important}
+.movie .anim .abob.act-dash{animation-name:a-dash!important;animation-duration:1.2s!important}
+.movie .anim .abob.act-wave{animation-name:a-wave!important;animation-duration:.5s!important;animation-iteration-count:3!important}
+@keyframes a-jump{0%,100%{transform:none}15%{transform:scaleY(.85)}45%{transform:translateY(-55px) scaleY(1.05)}80%{transform:translateY(0) scaleY(.9)}}
+@keyframes a-fly{0%,100%{transform:none}30%{transform:translateY(-80px) rotate(-8deg)}55%{transform:translateY(-90px) translateX(20px) rotate(6deg)}80%{transform:translateY(-60px) rotate(-4deg)}}
+@keyframes a-fall{0%,100%{transform:none}25%{transform:rotate(-18deg)}45%,75%{transform:translateY(6px) rotate(88deg)}}
+@keyframes a-spin{to{transform:rotate(360deg)}}
+@keyframes a-dance{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) translateY(-8px)}75%{transform:rotate(12deg) translateY(-8px)}}
+@keyframes a-shake{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+@keyframes a-shout{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+@keyframes a-hide{0%,100%{transform:none;opacity:1}25%,75%{transform:scaleY(.62) translateX(-10px);opacity:.45}}
+@keyframes a-sleep{0%,100%{transform:none}30%,70%{transform:rotate(-16deg) translateY(4px)}}
+@keyframes a-laugh{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes a-cry{0%,100%{transform:none}30%,70%{transform:translateY(8px) rotate(6deg) scaleY(.92)}}
+@keyframes a-swim{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-10px) rotate(-10deg)}75%{transform:translateY(8px) rotate(10deg)}}
+@keyframes a-attack{0%,100%{transform:none}40%{transform:translateX(45px) rotate(8deg)}55%{transform:translateX(40px) rotate(4deg)}}
+@keyframes a-climb{0%,100%{transform:none}20%{transform:translateY(-15px) rotate(-5deg)}40%{transform:translateY(-30px) rotate(5deg)}60%{transform:translateY(-45px) rotate(-5deg)}80%{transform:translateY(-55px)}}
+@keyframes a-dash{0%,100%{transform:none}50%{transform:translateX(90px) skewX(-10deg)}}
+@keyframes a-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
+.sfx{position:absolute;z-index:3;font:900 clamp(26px,6vw,64px)/1 "Baloo 2","Plus Jakarta Sans",sans-serif;color:#ffd23f;-webkit-text-stroke:3px #3a0f1a;paint-order:stroke fill;text-shadow:0 5px 0 #3a0f1a;transform:rotate(var(--r));animation:sfx 1.6s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none;white-space:nowrap}
+@keyframes sfx{0%{transform:rotate(var(--r)) scale(.2);opacity:0}20%{transform:rotate(var(--r)) scale(1.15);opacity:1}35%,75%{transform:rotate(var(--r)) scale(1)}100%{transform:rotate(var(--r)) scale(1.3);opacity:0}}
+.mvpic.quake{animation:quake .6s linear}
+.mvpic.quake::after{content:"";position:absolute;inset:0;background:#fff;animation:flash .5s ease-out both;pointer-events:none}
+@keyframes quake{0%,100%{transform:none}10%,50%,90%{transform:translate(-8px,4px) rotate(-.6deg)}30%,70%{transform:translate(8px,-4px) rotate(.6deg)}}
+@keyframes flash{from{opacity:.7}to{opacity:0}}
 .mvtitle{font:800 clamp(30px,6vw,60px)/1.05 "Plus Jakarta Sans",system-ui,sans-serif;text-align:center;margin:0;letter-spacing:-.02em}
 .mvby{margin:0;font-size:18px;color:rgba(255,255,255,.75)}
 .mvend .bud{width:140px}
@@ -2195,7 +2235,7 @@ function sceneSVG(sc,sty){
  // glow burst behind main character
  o+=`<ellipse cx="${sc.characters.length===1?200:sc.characters.length===2?120:90}" cy="150" rx="70" ry="70" fill="url(#${id}g)"/>`;
  o+=`<g filter="url(#${id}f)">`+sc.objects.map((x,i)=>`<g class="aob" style="--d:${(i*.5).toFixed(1)}s">${objSVG(x,i)}</g>`).join('')+`</g>`;
- o+=sc.characters.map((c,i)=>`<g class="ach${c.role==='hero'?' hero':''}" style="--d:${(i*.35).toFixed(2)}s"><g class="abob"><g filter="url(#${id}f)">${charSVG(c,i,sc.characters.length)}</g></g></g>`).join('');
+ o+=sc.characters.map((c,i)=>`<g class="ach${c.role==='hero'?' hero':''}" data-role="${c.role}" data-kind="${c.kind}" style="--d:${(i*.35).toFixed(2)}s"><g class="abob"><g filter="url(#${id}f)">${charSVG(c,i,sc.characters.length)}</g></g></g>`).join('');
  o+=weatherSVG(sc.weather,sc.mood);
  o+='</g>';
  if(sty){const ac=(sty.accents||[]).find(hx);if(ac)o+=`<rect width="400" height="250" fill="${ac}" opacity=".14" style="mix-blend-mode:soft-light"/>`;if(sty.bright==='soft')o+=`<rect width="400" height="250" fill="#fff" opacity=".12"/>`;if(hand||tex==='marker')o+=`<rect width="400" height="250" filter="url(#${id}n)" opacity="${tex==='pencil'?.5:.35}"/>`}
@@ -2638,7 +2678,7 @@ document.addEventListener('keydown',e=>{if($('studio').hidden||ST.tab!=='book')r
 // ---------- living book + story movie ----------
 let bkIO;function watchBook(){if(bkIO)bkIO.disconnect();if(!('IntersectionObserver' in window))return;bkIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('live',e.isIntersecting)),{root:$('book'),threshold:.6});$('book').querySelectorAll('.spread').forEach(x=>bkIO.observe(x))}
 const MVI={play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',voice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>'};
-const MV={i:-1,t:null,paused:false,voice:S.mvVoice!==false,pages:[],st:null};
+const MV={acts:[],i:-1,t:null,paused:false,voice:S.mvVoice!==false,pages:[],st:null};
 const canTalk=()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance==='function'}catch(e){return false}};
 function mvHush(){try{if(canTalk())speechSynthesis.cancel()}catch(e){}}
 function playMovie(){
@@ -2655,11 +2695,33 @@ function playMovie(){
 }
 $('bPlay').innerHTML=MVI.play+' Play my story';$('bPlay').addEventListener('click',playMovie);
 function mvRun(sg,sec){const svg=sg.querySelector('.mvpic svg');if(!svg)return;const g=svg.querySelector('.ach.hero')||svg.querySelector('.ach');if(!g)return;const last=[...svg.querySelectorAll('.ach')].pop();if(last!==g)last.after(g);try{const b=g.getBBox();g.style.setProperty('--from',(-(b.x+b.width)-10)+'px');g.style.setProperty('--to',(410-b.x)+'px');g.style.setProperty('--dur',sec.toFixed(1)+'s');g.classList.add('run')}catch(e){}}
+// --- act out the words ---
+const ACTS=[['jump','jump|jumped|jumps|jumping|leap|leapt|leaped|hop|hopped|bounce|bounced|sprang|sprung'],['fly','fly|flew|flies|flying|soar|soared|float|floated|zoom|zoomed|launch|launched'],['fall','fell|fall|falls|falling|trip|tripped|slip|slipped|tumble|tumbled|collapse|collapsed|faint|fainted'],['spin','spin|spun|spinning|twirl|twirled|whirl|whirled|roll|rolled|flip|flipped|cartwheel'],['dance','dance|danced|dancing|celebrate|celebrated|cheer|cheered|party'],['shake','shake|shook|shaking|shiver|shivered|tremble|trembled|scared|afraid|frightened|terrified|nervous|gasp|gasped'],['shout','shout|shouted|yell|yelled|scream|screamed|roar|roared|cry out|called out|howl|howled|growl|growled|bark|barked|meow|meowed'],['hide','hide|hid|hiding|sneak|sneaked|snuck|tiptoe|tiptoed|crept|creep|crouch|crouched|duck|ducked'],['sleep','sleep|slept|sleeping|asleep|nap|napped|yawn|yawned|snore|snored|tired|rest|rested'],['laugh','laugh|laughed|laughing|giggle|giggled|smile|smiled|grin|grinned|happy|excited|joy'],['cry','cry|cried|crying|sob|sobbed|sad|tears|upset|frown|frowned'],['swim','swim|swam|swimming|dive|dived|dove|splash|splashed|paddle|paddled'],['attack','attack|attacked|punch|punched|kick|kicked|fight|fought|hit|grab|grabbed|chase|chased|charge|charged|push|pushed|throw|threw|smash|smashed|tackle|tackled|bite|bit'],['climb','climb|climbed|climbing|crawl|crawled|scramble|scrambled'],['dash','run|ran|running|race|raced|dash|dashed|sprint|sprinted|rush|rushed|hurry|hurried|bolt|bolted|escape|escaped|flee|fled'],['wave','wave|waved|hello|hi|bye|goodbye|greet|greeted|point|pointed']];
+const SFX='boom|bang|crash|splash|pow|whoosh|swoosh|zoom|roar|pop|thud|zap|crack|slam|smash|kaboom|wham|bam|buzz|meow|woof|splat|ding|ring|thump|crunch|snap|sizzle|beep|vroom|achoo|oops|yay|wow|uh oh|ouch|eek|ahh|aah';
+const SHAKE=/^(crash|boom|bang|kaboom|smash|slam|explode|exploded|explosion|thunder|crashed|smashed|slammed|earthquake|wham|bam)$/;
+const actRe=ACTS.map(([a,w])=>[a,new RegExp('^('+w+')$')]),sfxRe=new RegExp('^('+SFX+')$');
+function actOf(w){const t=w.toLowerCase().replace(/[^a-z ]/g,'');if(!t)return null;for(const [a,re] of actRe)if(re.test(t))return a;return null}
+function mvActs(sg,p,st){
+ const svg=sg.querySelector('.mvpic svg'),pic=sg.querySelector('.mvpic');if(!pic)return;
+ const chars=svg?[...svg.querySelectorAll('.ach')]:[],plan=st.plan||{},nm=x=>(x||'').toLowerCase().trim();
+ const who=(sent,pos)=>{let best=null,bp=-1;const low=sent.toLowerCase();chars.forEach(g=>{const keys=[g.dataset.kind];if(g.dataset.role==='hero'&&nm(plan.hero&&plan.hero.name))keys.push(nm(plan.hero.name));if(g.dataset.role==='villain'&&nm(plan.villain&&plan.villain.name))keys.push(nm(plan.villain.name));if(g.dataset.role==='villain')keys.push('villain','monster','bad guy');keys.filter(Boolean).forEach(k=>{const i=low.lastIndexOf(k,pos);if(i>bp){bp=i;best=g}})});return best||svg&&(svg.querySelector('.ach.hero')||chars[0])};
+ const spans=[...sg.querySelectorAll('.mvtxt span')];let txt='';
+ spans.forEach((sp,k)=>{const w=sp.textContent,pos=txt.length;txt+=w+' ';
+  const a=actOf(w),bare=w.toLowerCase().replace(/[^a-z ]/g,''),s=sfxRe.test(bare);
+  if(!a&&!s&&!SHAKE.test(bare))return;
+  sp.classList.add('aw');
+  const at=(parseFloat(sp.style.animationDelay)||0)*1000+150;
+  MV.acts.push(setTimeout(()=>{if(!pic.isConnected)return;
+   if(a){const sentence=spans.slice(0,k+1).map(x=>x.textContent).join(' ');const g=who(sentence,sentence.length);const b=g&&g.querySelector('.abob');if(b){b.classList.remove(...ACTS.map(x=>'act-'+x[0]));b.getBoundingClientRect();b.classList.add('act-'+a);setTimeout(()=>b.classList.remove('act-'+a),2200)}}
+   if(s||SHAKE.test(bare)){const f=document.createElement('b');f.className='sfx';f.textContent=w.replace(/[^A-Za-z ]/g,'').toUpperCase()+'!';f.style.left=(15+Math.random()*55)+'%';f.style.top=(10+Math.random()*35)+'%';f.style.setProperty('--r',(Math.random()*20-10).toFixed(0)+'deg');pic.append(f);setTimeout(()=>f.remove(),1700)}
+   if(SHAKE.test(bare)){pic.classList.remove('quake');pic.offsetWidth;pic.classList.add('quake');setTimeout(()=>pic.classList.remove('quake'),700)}
+  },at))});
+}
 function closeMovie(){clearTimeout(MV.t);mvHush();const m=$('movie');if(m){m.hidden=true;$('mvStage').innerHTML=''}document.documentElement.style.overflow='';}
 function mvBtns(){$('mvPause').innerHTML=MV.paused?MVI.play:MVI.pause;$('mvPause').setAttribute('aria-label',MV.paused?'Play':'Pause');$('movie').classList.toggle('paused',MV.paused);const v=$('mvVoice');v.hidden=!canTalk();v.innerHTML=MV.voice?MVI.voice:MVI.mute;v.setAttribute('aria-label',MV.voice?'Reading aloud: on':'Reading aloud: off')}
-function mvPause(p){MV.paused=p;mvBtns();clearTimeout(MV.t);if(p){try{if(canTalk())speechSynthesis.pause()}catch(e){}}else{try{if(canTalk()&&speechSynthesis.paused){speechSynthesis.resume();return}}catch(e){}mvGo(MV.i)}}
+function mvPause(p){MV.paused=p;mvBtns();clearTimeout(MV.t);if(p){MV.acts.forEach(clearTimeout);MV.acts=[]}if(p){try{if(canTalk())speechSynthesis.pause()}catch(e){}}else{try{if(canTalk()&&speechSynthesis.paused){speechSynthesis.resume();return}}catch(e){}mvGo(MV.i)}}
 function mvGo(i){
- const {st,pages}=MV,n=pages.length;i=Math.max(-1,Math.min(n,i));MV.i=i;clearTimeout(MV.t);mvHush();
+ const {st,pages}=MV,n=pages.length;i=Math.max(-1,Math.min(n,i));MV.i=i;clearTimeout(MV.t);MV.acts.forEach(clearTimeout);MV.acts=[];mvHush();
  $('mvDots').innerHTML=Array.from({length:n+2},(_,k)=>`<i class="${k<=i+1?'on':''}"></i>`).join('');
  let h,say='',words=0;
  if(i<0){h=`<div class="mvpic anim">${pageArt(pages[0],st)}</div><h2 class="mvtitle">${esc(st.title||'My Story')}</h2><p class="mvby">Written by ${esc(S.name||'Me')}</p>`;say=(st.title||'My Story')+'. Written by '+(S.name||'me')+'.';words=8}
@@ -2668,7 +2730,7 @@ function mvGo(i){
   h=`<div class="mvpic anim bill">${pageArt(p,st)}${bubblesHTML(p)}</div><div class="mvtxt">${ws.map(w=>/^\s+$/.test(w)?w:`<span style="animation-delay:${(.6+(k++)*.28).toFixed(2)}s">${esc(w)}</span>`).join('')}</div>`;say=t;words=k}
  const runFor=Math.max(5,(MV.voice&&canTalk()?words*.42+1.6:(600+words*280+2600)/1000-.4));
  const sg=$('mvStage'),old=sg.firstElementChild;
- const put=()=>{sg.innerHTML=`<div class="mvcard${i<0?' cov':''}">${h}</div>`;sg.querySelectorAll('.sb').forEach(b=>b.style.pointerEvents='none');if(i>=0&&i<n)mvRun(sg,runFor)};
+ const put=()=>{sg.innerHTML=`<div class="mvcard${i<0?' cov':''}">${h}</div>`;sg.querySelectorAll('.sb').forEach(b=>b.style.pointerEvents='none');if(i>=0&&i<n){mvRun(sg,runFor);mvActs(sg,pages[i],st)}};
  if(old&&!matchMedia('(prefers-reduced-motion: reduce)').matches){old.classList.add('out');setTimeout(put,300)}else put();
  mvBtns();if(MV.paused||i>=n&&!MV.voice)return;
  const wait=Math.max(4500,600+words*280+2600),next=()=>{if(!MV.paused&&MV.i===i&&i<n)mvGo(i+1)};
