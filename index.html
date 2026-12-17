@@ -1405,13 +1405,16 @@ function scMc(P,Q){
  const e=mcEx(Q.q,'Which answer is strongest? (The evidence is in green.)',`<div style="font-weight:700;font-size:16px">${P.s.filter((x,i)=>Q.ev.includes(i)).map(esc).join(' ')}</div>`,[Q.best,Q.vague,Q.wrong],Q.best,'The strongest answer uses the question\'s words and details from the text. Short answers like "'+Q.vague+'" make the teacher ask "How do you know?"');
  e.clone=()=>scMc(P,Q);return e;
 }
+const sciKey=(P,Q)=>G()+'|'+P.t+'|'+Q.q;
+function sciGet(k){try{return(JSON.parse(localStorage.getItem('sq-sci')||'{}'))[k]||''}catch(e){return''}}
+function sciPut(k,v){try{const o=JSON.parse(localStorage.getItem('sq-sci')||'{}');if(v)o[k]=v;else delete o[k];localStorage.setItem('sq-sci',JSON.stringify(o))}catch(e){}}
 function wrEx(P,Q){
- let val='';
+ const key=sciKey(P,Q);let val=sciGet(key);
  const e={type:'wr',clone:()=>wrEx(P,Q),render(el){
   el.innerHTML=`<h2 class="ask">Write your answer</h2><p class="sub"><b style="color:var(--ink)">${esc(Q.q)}</b></p>${passHTML(P,i=>Q.ev.includes(i)?'good':'')}<p class="sub" style="font-size:14px">${G()===5?'RACE: Restate · Answer · Cite (The text says…) · Explain (This shows…)':'Start with words from the question. Add details from the green sentences.'}</p><textarea id="wrIn" placeholder="Write here..."></textarea><ul class="checks" id="wrChecks"></ul>`;
-  const t=el.querySelector('#wrIn');t.value=val;t.addEventListener('input',()=>{val=t.value;ready()});
+  const t=el.querySelector('#wrIn');t.value=val;t.addEventListener('input',()=>{val=t.value;sciPut(key,val);ready()});if(val)setTimeout(ready,0);
  },ready:()=>wc(val)>=5,check(){
-  const c=raceCheck(Q,norm(val)),got=c.filter(x=>x[0]).length,ok=got>=c.length-1;
+  const c=raceCheck(Q,norm(val)),got=c.filter(x=>x[0]).length,ok=got>=c.length-1;if(ok)sciPut(key,'');
   $('wrChecks').innerHTML=c.map(x=>`<li><span class="c" style="background:${x[0]?'var(--green)':'var(--red)'}">${x[0]?'✓':'!'}</span><div><b>${esc(x[1])}</b> — ${esc(x[2])}</div></li>`).join('');
   return{ok,soft:true,title:ok?'Detailed answer!':`${got} of ${c.length} checks`,sol:'',why:'A strong answer: '+Q.model};
  }};
@@ -1575,11 +1578,11 @@ const BR5=['meanwhile','eventually','as a result','however','although','instead'
 const WEAK=['very','really','good','nice','bad','fun','said','got','things','stuff','a lot','then'];
 let wp='',wBest=0;
 function openWrite(){
- const d=D[G()];wp=pick(d.prompts);$('wPrompt').textContent=wp;$('wGoal').textContent=d.wGoal;$('wPlan').innerHTML=d.wPlan;$('wResult').hidden=true;$('wMsg').textContent='';wBest=0;
+ const d=D[G()];let sp='',dr='';try{sp=localStorage.getItem('sq-draft-prompt')||'';dr=localStorage.getItem('sq-draft')||''}catch(e){}wp=dr.trim()&&sp?sp:pick(d.prompts);try{localStorage.setItem('sq-draft-prompt',wp)}catch(e){}$('wPrompt').textContent=wp;$('wGoal').textContent=d.wGoal;$('wPlan').innerHTML=d.wPlan;$('wResult').hidden=true;$('wMsg').textContent='';wBest=0;
  try{$('wText').value=localStorage.getItem('sq-draft')||''}catch(e){}
  show('write');
 }
-$('wNew').addEventListener('click',()=>{let n;do{n=pick(D[G()].prompts)}while(n===wp);wp=n;$('wPrompt').textContent=wp;$('wText').value='';try{localStorage.removeItem('sq-draft')}catch(e){}$('wResult').hidden=true;$('wChecks').innerHTML='';$('wMarked').innerHTML='';$('wMsg').textContent='';wBest=0;$('wText').focus()});
+$('wNew').addEventListener('click',()=>{let n;do{n=pick(D[G()].prompts)}while(n===wp);wp=n;$('wPrompt').textContent=wp;$('wText').value='';try{localStorage.removeItem('sq-draft');localStorage.setItem('sq-draft-prompt',wp)}catch(e){}$('wResult').hidden=true;$('wChecks').innerHTML='';$('wMarked').innerHTML='';$('wMsg').textContent='';wBest=0;$('wText').focus()});
 $('wText').addEventListener('input',()=>{try{localStorage.setItem('sq-draft',$('wText').value)}catch(e){}});
 $('wCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('wText').value);$('wMsg').textContent='Copied!'}catch(e){$('wMsg').textContent='Copy did not work here — select the text and copy it.'}});
 $('wCheck').addEventListener('click',()=>{
@@ -2194,7 +2197,10 @@ function localFlow(text,stage){
 // ---------- store ----------
 const ST={list:[],db:null,uid:null,cur:null,page:0,tab:'plan'};
 function lsLoad(){try{return JSON.parse(localStorage.getItem('sq-stories')||'[]')}catch(e){return[]}}
-let lsT;function lsSave(){clearTimeout(lsT);lsT=setTimeout(()=>{try{localStorage.setItem('sq-stories',JSON.stringify(ST.list))}catch(e){}},300)}
+let lsT,lsFail=false;function lsNow(){clearTimeout(lsT);try{localStorage.setItem('sq-stories',JSON.stringify(ST.list));lsFail=false;return true}catch(e){if(!lsFail&&!ST.db&&typeof toast==='function')toast('This device is out of space, so the newest changes may not be saved. Try removing an uploaded picture or an old story.');lsFail=true;return false}}
+function lsSave(){clearTimeout(lsT);lsT=setTimeout(lsNow,300)}
+function saveAllNow(){lsNow();if(ST.db)Object.keys(pend).forEach(id=>{clearTimeout(pend[id]);delete pend[id];flush(id)});try{save()}catch(e){}}
+addEventListener('pagehide',saveAllNow);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveAllNow()});
 async function initStore(){
  ST.list=lsLoad();drawLib();
  try{const db=await use('db'),user=await use('user');if(!db||!user)return;const uid=await user.id();if(!uid)return;ST.db=db;ST.uid=uid;
@@ -2205,7 +2211,7 @@ async function initStore(){
  }catch(e){$('libNote').textContent='Stories are saved on this device.'}
 }
 const pend={},busy={},EDITED=new Set();
-function queueSave(st,keepTime){if(!keepTime){st.updated=Date.now();EDITED.add(st.id)}lsSave();setSaved('Saving…');if(!ST.db){setSaved('Saved');return}clearTimeout(pend[st.id]);pend[st.id]=setTimeout(()=>flush(st.id),1500)}
+function queueSave(st,keepTime){if(!keepTime){st.updated=Date.now();EDITED.add(st.id)}lsSave();setSaved('Saving…');if(!ST.db){setTimeout(()=>setSaved(lsFail?'Not saved: device is full':'Saved on this device'),350);return}clearTimeout(pend[st.id]);pend[st.id]=setTimeout(()=>{delete pend[st.id];flush(st.id)},1500)}
 async function flush(id){if(busy[id]){pend[id]=setTimeout(()=>flush(id),800);return}const st=ST.list.find(x=>x.id===id);if(!st)return;busy[id]=1;try{await ST.db.doc('data/users/'+ST.uid+'/'+id).set(JSON.parse(JSON.stringify(st)));setSaved('Saved')}catch(e){setSaved('Saved on this device')}busy[id]=0}
 function setSaved(t){const e=$('stSaved');if(e)e.textContent=t}
 function newStory(){const st={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:'',created:Date.now(),updated:Date.now(),plan:{hero:{name:'',who:'',want:'',trait:''},villain:{name:'',who:'',why:''},setting:{where:'',when:'',feel:''},incident:'',climax:'',ending:''},pages:[{stage:'Beginning',text:'',ill:null}],done:false,rewarded:[]};ST.list.unshift(st);queueSave(st);return st}
